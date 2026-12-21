@@ -6,6 +6,7 @@ const seed = { workouts: [{ id: 'p1', name: 'Push', exercises: [{ id: 'x1', name
 const CSV = 'workout,exercise\nPush,A\nPush,B\nPull,C\n';
 
 async function importCsv(page, buffer = Buffer.from(CSV)) {
+  await page.click('#wMenu');
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('#csvImport')]);
   await fc.setFiles({ name: 'r.csv', mimeType: 'text/csv', buffer });
   await page.waitForFunction(() => document.querySelector('#confirmScrim').classList.contains('on'));
@@ -42,6 +43,7 @@ test('export all downloads csv', async () => {
     init: () => Object.defineProperty(Navigator.prototype, 'canShare', { value: undefined, configurable: true }) });
   try {
     await page.evaluate(() => go('workouts'));
+    await page.click('#wMenu');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#csvExport')]);
     assert.match(dl.suggestedFilename(), /^workouts-\d{4}-\d{2}-\d{2}\.csv$/);
     const text = require('node:fs').readFileSync(await dl.path(), 'utf8');

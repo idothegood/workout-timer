@@ -7,6 +7,7 @@ async function open(t) {
   const app = await openApp(seed); t.after(() => app.browser.close());
   return app;
 }
+const setNo = page => page.evaluate(() => qt.sess.steps.slice(0, qt.sess.i + 1).findLast(s => s.kind === 'work').set);
 const setVis = (page, v) => page.evaluate(v => {
   window.__vis = v;
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis || 'visible' });
@@ -17,7 +18,7 @@ const setVis = (page, v) => page.evaluate(v => {
 test('requests wake lock on load with no timer running', async t => {
   const { page, errors } = await open(t);
   assert.ok(await page.evaluate(() => window.__wake.requests) >= 1);
-  assert.equal(await page.textContent('#qMain'), 'Start ▶');
+  assert.equal(await page.textContent('#qMain'), 'Start set 1');
   assert.deepEqual(errors, []);
 });
 
@@ -39,12 +40,12 @@ test('re-requests after release', async t => {
 
 test('return after a long rest lands on next set without alert', async t => {
   const { page, errors } = await open(t);
-  await page.click('#qMain'); await page.click('#qMain'); await page.clock.runFor(100);   // set 1 done: rest
+  await page.click('#qMain'); await page.clock.runFor(1000); await page.click('#qMain'); await page.clock.runFor(100);   // set 1 done: rest
   assert.match(await page.evaluate(() => $('#timer').className), /p-rest/);
   await setVis(page, 'hidden');
   await page.clock.setSystemTime(await page.evaluate(() => Date.now()) + 180000);
   await setVis(page, 'visible');
-  assert.equal(await page.textContent('#qSet'), '2');
+  assert.equal(await setNo(page), 2);
   const c = await page.evaluate(() => $('#timer').className);
   assert.match(c, /p-work/); assert.doesNotMatch(c, /alert/);
   assert.deepEqual(errors, []);
@@ -52,7 +53,7 @@ test('return after a long rest lands on next set without alert', async t => {
 
 test('hidden: rest-end alert still fires, but the next set waits for return', async t => {
   const { page, errors } = await open(t);
-  await page.click('#qMain'); await page.click('#qMain'); await page.clock.runFor(100);   // rest
+  await page.click('#qMain'); await page.clock.runFor(1000); await page.click('#qMain'); await page.clock.runFor(100);   // rest
   await page.evaluate(() => { window.__beeps = 0; const b = beep; beep = (...a) => { window.__beeps++; return b(...a); }; });
   await setVis(page, 'hidden');
   await page.clock.runFor(10000);
@@ -60,9 +61,9 @@ test('hidden: rest-end alert still fires, but the next set waits for return', as
   assert.ok(await page.evaluate(() => window.__beeps) >= 1);
   await page.clock.runFor(5000);
   assert.equal(await page.evaluate(() => qt.sess.alert), true);
-  assert.equal(await page.textContent('#qSet'), '1');
+  assert.equal(await setNo(page), 1);
   await setVis(page, 'visible');
-  assert.equal(await page.textContent('#qSet'), '2');
+  assert.equal(await setNo(page), 2);
   assert.match(await page.evaluate(() => $('#timer').className), /p-work/);
   assert.deepEqual(errors, []);
 });

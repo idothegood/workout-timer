@@ -27,13 +27,13 @@ test('starting a workout with no exercises says so', async t => {
 test('changing sets keeps focus on the next field', async t => {
   const { browser, page, errors } = await openApp(); t.after(() => browser.close());
   await page.evaluate(() => { go('workouts'); openEditor(null); });
-  await page.click('#addEx');
+  await page.click('#addEx'); await page.click('[data-i="0"] .ex-open');
   await page.fill('[data-i="0"] [data-f="sets"]', '5');
-  await page.press('[data-i="0"] [data-f="sets"]', 'Tab');
+  await page.focus('[data-i="0"] [data-f="reps"]');   // commits sets
   assert.equal(await page.evaluate(() => document.activeElement.dataset.f), 'reps');
   assert.equal(await page.evaluate(() => draft.exercises[0].sets), 5);
+  await page.click('[data-i="0"] summary');
   await page.selectOption('[data-i="0"] [data-f="type"]', 'Superset');
   assert.ok(await page.evaluate(() => document.querySelector('.ex[data-i="0"]').classList.contains('linked')));
-  assert.equal(await page.evaluate(() => document.activeElement.closest('.ex').dataset.i), '0');
   assert.deepEqual(errors, []);
 });

@@ -1,4 +1,4 @@
-const CACHE = 'wt-bf5d98d5e2';
+const CACHE = 'wt-3a4a1747cc';
 const FILES = ["./", "apple-touch-icon.png", "favicon.png", "icon-192.png", "icon-256.png", "icon-512.png", "icon-maskable-512.png", "manifest.webmanifest"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

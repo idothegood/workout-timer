@@ -188,3 +188,15 @@ test('nothing overflows sideways, from small phones to the desktop window', asyn
     await page.evaluate(() => exitRun());
   }
 });
+
+// iOS bug: an installed app's layout viewport is one status bar short, so the body is made taller than it (100lvh).
+test('everything at the bottom follows the full screen height, not a short viewport', async t => {
+  const page = await open(t); await page.setViewportSize({ width: 390, height: 782 });
+  await page.evaluate(() => { document.documentElement.style.height = document.body.style.height = '844px'; });
+  const bottom = sel => page.evaluate(s => $(s).getBoundingClientRect().bottom, sel);
+  assert.equal(await bottom('#tabs'), 844);
+  await page.evaluate(() => $('#wMenu').onclick()); assert.equal(await bottom('#menuScrim'), 844);
+  await page.evaluate(() => closeMenu());
+  await page.evaluate(() => startRun(state.workouts[0])); await page.clock.runFor(1000);
+  assert.equal(await bottom('#run'), 844); assert.equal(await bottom('#run .lvl'), 844);
+});

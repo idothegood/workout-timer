@@ -16,7 +16,10 @@
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-user-select:none; user-select:none; overflow:hidden; touch-action:manipulation; }
+  /* Installed on an iPhone, iOS can report a page one status bar too short, leaving a gap at the bottom. lvh is the real
+     screen height. Everything anchored to the bottom is absolute inside body, because fixed uses the short page. */
+  @media (display-mode:standalone) { html, body { height:100lvh; } }
+  body { position:relative; margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-user-select:none; user-select:none; overflow:hidden; touch-action:manipulation; }
   button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; }
   input, select { font:inherit; color:var(--fg); background:var(--panel2); border:2px solid transparent; border-radius:12px; padding:10px 12px; width:100%; min-width:0; outline:none; -webkit-user-select:text; user-select:text; }
   input::placeholder { color:var(--dim); opacity:.75; }
@@ -40,7 +43,7 @@
   .scroll { flex:1; overflow:auto; overscroll-behavior:contain; padding:8px var(--pad) 28px; }
   .scroll > * { max-width:520px; margin-left:auto; margin-right:auto; }
   body.tabbed .screen { bottom:var(--tabs); }
-  #tabs { display:none; position:fixed; left:0; right:0; bottom:0; height:var(--tabs); padding-bottom:env(safe-area-inset-bottom); background:var(--panel); justify-content:center; z-index:5; }
+  #tabs { display:none; position:absolute; left:0; right:0; bottom:0; height:var(--tabs); padding-bottom:env(safe-area-inset-bottom); background:var(--panel); justify-content:center; z-index:5; }
   body.tabbed #tabs { display:flex; }
   .tab { flex:1; max-width:180px; background:none; border:0; color:var(--dim); font-size:13px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
   .tab.on { color:var(--work); font-weight:600; }
@@ -179,7 +182,7 @@
   .switch input:checked + span::after { transform:translateX(22px); }
 
   /* sheets, dialog, toast */
-  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.62); z-index:30; display:none; align-items:flex-end; justify-content:center; }
+  .scrim { position:absolute; inset:0; background:rgba(0,0,0,.62); z-index:30; display:none; align-items:flex-end; justify-content:center; }
   .scrim.on { display:flex; }
   .sheet { background:var(--panel); border-radius:26px 26px 0 0; width:min(560px,100%); max-height:92%; overflow:auto; padding:22px var(--pad) var(--bottom); animation:up .2s ease-out; }
   @keyframes up { from { transform:translateY(40px); opacity:0; } }
@@ -199,7 +202,7 @@
   #confirmScrim { z-index:40; align-items:center; padding:20px; }
   .dialog { background:var(--panel); border-radius:24px; padding:22px; width:min(380px,100%); max-height:90%; overflow:auto; }
   .dialog p { margin:0; font-size:18px; white-space:pre-line; overflow-wrap:anywhere; }
-  #toast { position:fixed; left:50%; bottom:calc(110px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:35; display:none; align-items:center; gap:6px; background:#f1f3f7; color:#11141b; border-radius:16px; padding:4px 6px 4px 18px; width:max-content; max-width:calc(100% - 32px); font-weight:500; }
+  #toast { position:absolute; left:50%; bottom:calc(110px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:35; display:none; align-items:center; gap:6px; background:#f1f3f7; color:#11141b; border-radius:16px; padding:4px 6px 4px 18px; width:max-content; max-width:calc(100% - 32px); font-weight:500; }
   #toast.on { display:flex; } #toast button { background:none; border:0; min-height:48px; padding:0 12px; font-weight:700; color:#1a49bd; }
 </style>
 </head>
